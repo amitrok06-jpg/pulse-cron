@@ -1,0 +1,33 @@
+name: pulse
+# Wakes the Pulse web app every 15 minutes; main.py decides what it should do now.
+on:
+  schedule:
+    - cron: '*/15 5-6,13-21 * * *'   # UTC: 08:00 Israel morning (winter+summer) and the US session
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: 'force a kind (auto, alerts, flex, status...) — empty = by the clock'
+        default: ''
+permissions:
+  contents: write   # only for the keep-alive commit below
+concurrency: pulse
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wake Pulse
+        env:
+          WEB_URL: ${{ secrets.WEB_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          KIND: ${{ inputs.kind }}
+        run: python3 main.py $KIND
+      - name: Keep the schedule alive
+        # GitHub pauses schedules in repos with no commits for 60 days
+        run: |
+          if [ $(( $(date +%s) - $(git log -1 --format=%ct) )) -gt 3456000 ]; then
+            git config user.name github-actions[bot]
+            git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+            git commit --allow-empty -m "keep-alive" && git push
+          fi
