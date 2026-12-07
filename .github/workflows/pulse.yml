@@ -2,7 +2,7 @@ name: pulse
 # Wakes the Pulse web app every 15 minutes; main.py decides what it should do now.
 on:
   schedule:
-    - cron: '*/15 5-6,13-21 * * *'   # UTC: 08:00 Israel morning (winter+summer) and the US session
+    - cron: '7,22,37,52 5-6,13-21 * * *'   # off the busy :00/:15 marks; UTC: 08:00 Israel morning (winter+summer) and the US session
   workflow_dispatch:
     inputs:
       kind:
